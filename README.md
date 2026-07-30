@@ -11,8 +11,8 @@ also just fun.
 The sound isn't a sample loop or a generic beep. It's a real Cadillac CT5-V
 Blackwing V8 that I recorded and resynthesized: 48 harmonics per rpm with
 measured amplitudes AND phases, plus the measured amount of turbulence. The
-math behind that is in [how_it_works.md](how_it_works.md), and the whole
-story of the project is in [log.md](log.md).
+full analysis writeup lives in the original rpm-sound-synthesis project this
+repo grew out of.
 
 Built for the IEEE SSCS Arduino Contest 2026 ("Smart Solutions to Daily
 Challenges").
@@ -23,14 +23,21 @@ Challenges").
   real recordings at startup, then an rpm slider plays the engine live.
 - `data/processed_audio/` - the exhaust recordings (idle to 4000 rpm).
 - `reference/` - real vs generated comparisons (waveform + fft overlays).
-- `arduino/` - (coming) the UNO R4 WiFi build: wavetables generated from the
-  measured recipe, audio out the 12-bit DAC, MPU-6050 motion sensing, LED
-  matrix rev bar.
+- `arduino/` - the UNO R4 WiFi firmware, three versions showing the build's
+  progression. Each folder is a self-contained sketch (open the .ino, pick
+  UNO R4 WiFi, upload):
+  - `revalert_v1/` - the core: motion-sensed V8 sound, LED matrix rev bar,
+    volume pot, mute button
+  - `revalert_v2/` - adds the LCD dashboard, supercharger whine, ultrasonic
+    pedestrian alert, RGB rev light
+  - `revalert_v3/` - adds sensor self-healing: IMU dropout detection, I2C
+    bus recovery, limp mode. This is the one on the device.
 
 ## Hardware
 
-Arduino UNO R4 WiFi + MPU-6050 IMU + PAM8302 amp + 3W speaker, powered by a
-USB battery bank, strapped to the vehicle.
+Arduino UNO R4 WiFi + MPU-6050 IMU + PAM8302 amp + 3W speaker (plus, from
+v2 on: LCD1602, passive buzzer, HC-SR04, RGB LED), powered by a USB battery
+bank, strapped to the vehicle.
 
 ## Run the desktop synth
 
