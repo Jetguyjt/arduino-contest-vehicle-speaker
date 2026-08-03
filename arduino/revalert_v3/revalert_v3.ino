@@ -58,7 +58,7 @@ static const float RPM_CURVE  = 0.7f;      // <1 lifts the midrange response
 static const uint32_t CTL_MS  = 10;        // 100 Hz control loop
 
 // The extras
-static const float PROX_CM    = 120.0f;    // pedestrian alert distance
+static const float PROX_CM    = 50.0f;    // pedestrian alert distance
 static const float PROX_REV   = 3400.0f;   // rpm floor while warning someone
 static const uint32_t PROX_HOLD_MS = 1500; // keep warning after they clear
 static const float WHINE_FROM = 1600.0f;   // supercharger whine fades in here

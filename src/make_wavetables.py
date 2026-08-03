@@ -198,8 +198,10 @@ def verify_tables(tables):
 
 def simulate_firmware(tables, fire, tanh_t, bed_gain, gain=3.0):
     """Run the exact integer pipeline the Arduino will run and render a rev
-    sweep to a wav. Python ints mimic C int32 math (nothing overflows by
-    design; the LCG wraps explicitly)."""
+    sweep to a wav - including v5's built-in supercharger whine (sine + 2nd
+    harmonic tracking rpm, fading in 1600..3200). Python ints mimic C int32
+    math (nothing overflows by design; the LCG wraps explicitly)."""
+    sine = [int(round(8192 * np.sin(i * 2 * np.pi / 256))) for i in range(256)]
     profile = [(0.0, 600), (1.0, 600), (3.5, 6500), (4.0, 6500),
                (5.0, 2000), (5.5, 4000), (6.5, 600), (7.0, 600)]
 
@@ -214,6 +216,8 @@ def simulate_firmware(tables, fire, tanh_t, bed_gain, gain=3.0):
     gain_q8 = int(round(gain * 256))
 
     phase = 0            # 32-bit phase accumulator, one wrap = one engine cycle
+    wphase = 0           # whine oscillator phase
+    wstep, whine_q15 = 0, 0
     s, low = 99999, 0    # noise state
     cur = 600.0          # glided rpm
     wob = aj = 0.0       # pitch wobble / loudness unevenness (AR(1), like desktop)
@@ -239,6 +243,9 @@ def simulate_firmware(tables, fire, tanh_t, bed_gain, gain=3.0):
             nz = synth.NOISE_T[jj] * (1 - w) + synth.NOISE_T[jj + 1] * w
             nz_q13 = int(nz * Q13)
             g_q8 = int(gain_q8 * (1 + 0.3 * aj))
+            wl = min(max((cur - 1600.0) / (3200.0 - 1600.0), 0.0), 1.0)
+            whine_q15 = int(wl * 0.20 * 32767)
+            wstep = int((300.0 + rpm * 0.5) / SR * 4294967296.0) & 0xFFFFFFFF
 
         # ---- audio rate, integer only from here (this IS the ISR)
         phase = (phase + step) & 0xFFFFFFFF
@@ -256,7 +263,12 @@ def simulate_firmware(tables, fire, tanh_t, bed_gain, gain=3.0):
         mod = 24576 + ((f * 8192) >> 15)           # 0.75 + 0.25*fire, Q15
         noise = (((bed * nz_q13) >> 13) * mod) >> 15
 
-        sig = ((tonal + noise) * g_q8) >> 8
+        wphase = (wphase + wstep) & 0xFFFFFFFF
+        w1 = sine[wphase >> 24]
+        w2 = sine[(wphase >> 23) & 255]
+        whine = ((w1 + ((w2 * 13) >> 5)) * whine_q15) >> 15
+
+        sig = ((tonal + noise + whine) * g_q8) >> 8
         sig = max(-32768, min(32767, sig))
         dac = tanh_t[(sig + 32768) >> 6]           # -4..+4 Q13 -> 1025 bins
         out[i] = dac / 2047.0

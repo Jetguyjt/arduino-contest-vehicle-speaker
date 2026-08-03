@@ -31,7 +31,17 @@ Challenges").
   - `revalert_v2/` - adds the LCD dashboard, supercharger whine, ultrasonic
     pedestrian alert, RGB rev light
   - `revalert_v3/` - adds sensor self-healing: IMU dropout detection, I2C
-    bus recovery, limp mode. This is the one on the device.
+    bus recovery, limp mode.
+  - `revalert_v4/` - ergonomic controls: joystick (volume nudge + click-mute)
+    and rotary encoder (sensitivity clicks + push = rev blip) replace the
+    pot and button.
+  - `revalert_v5/` - one joystick does everything (volume, sensitivity,
+    single-click horn, double-click pedestrian-alert toggle) and the
+    supercharger whine is synthesized inside the main speaker's audio
+    engine - fits the contest's allowed-components list exactly.
+  - `revalert_v6/` - final control layout: volume + sensitivity pots and
+    four buttons (horn, mute, pedestrian-alert toggle, alert-range cycle),
+    LED matrix disabled. This is the one on the device.
 
 ## Hardware
 
