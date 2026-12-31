@@ -1,7 +1,5 @@
 # RevAlert
 
-E-bikes and electric scooters are pretty quiet, so I wanted to make something that would let pedestrians hear them coming.
-
 I had already recreated the exhaust sound of a Cadillac CT5-V Blackwing in Python for my [RPM Sound Synthesis project](https://github.com/Jetguyjt/rpm-sound-synthesis), so I decided to see if I could get it running on an Arduino and put it on a bike.
 
 ## How it works
@@ -23,8 +21,6 @@ There are two knobs for volume and sensitivity and four buttons for the horn, mu
 - USB power bank
 
 ## Arduino code
-
-I went through six versions before settling on the final design. I tried a few different control layouts, including a joystick and a rotary encoder, before going back to regular knobs and buttons.
 
 All six versions are in the [arduino](arduino/) folder. The final version is [revalert_v6.ino](arduino/revalert_v6/revalert_v6.ino).
 
