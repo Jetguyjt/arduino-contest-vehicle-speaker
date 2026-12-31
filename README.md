@@ -1,57 +1,47 @@
 # RevAlert
 
-Motion-driven V8 sound for e-scooters and e-bikes.
+E-bikes and electric scooters are pretty quiet, so I wanted to make something that would let pedestrians hear them coming.
 
-E-scooters and e-bikes are near silent, so pedestrians don't hear them coming.
-RevAlert is a little device that rides on the vehicle, senses motion with an
-IMU (nothing attached to the wheel, so it works on any bike or scooter), and
-plays an engine sound that revs up with speed - a pedestrian alert that's
-also just fun.
+I had already recreated the exhaust sound of a Cadillac CT5-V Blackwing in Python for my [RPM Sound Synthesis project](https://github.com/Jetguyjt/rpm-sound-synthesis), so I decided to see if I could get it running on an Arduino and put it on a bike.
 
-The sound isn't a sample loop or a generic beep. It's a real Cadillac CT5-V
-Blackwing V8 that I recorded and resynthesized: 48 harmonics per rpm with
-measured amplitudes AND phases, plus the measured amount of turbulence. The
-full analysis writeup lives in the original rpm-sound-synthesis project this
-repo grew out of.
+## How it works
 
-Built for the IEEE SSCS Arduino Contest 2026 ("Smart Solutions to Daily
-Challenges").
+I used an accelerometer to pick up vibrations as you ride and used those to control the engine RPM. One limitation is that riding slowly on a rough road can make the engine rev higher than riding fast on a smooth road.
 
-## What's here
+An ultrasonic sensor detects objects ahead and revs the engine to alert anyone nearby.
 
-- `src/synth.py` - the desktop synth. Measures the harmonic recipe from the
-  real recordings at startup, then an rpm slider plays the engine live.
-- `data/processed_audio/` - the exhaust recordings (idle to 4000 rpm).
-- `reference/` - real vs generated comparisons (waveform + fft overlays).
-- `arduino/` - the UNO R4 WiFi firmware, three versions showing the build's
-  progression. Each folder is a self-contained sketch (open the .ino, pick
-  UNO R4 WiFi, upload):
-  - `revalert_v1/` - the core: motion-sensed V8 sound, LED matrix rev bar,
-    volume pot, mute button
-  - `revalert_v2/` - adds the LCD dashboard, supercharger whine, ultrasonic
-    pedestrian alert, RGB rev light
-  - `revalert_v3/` - adds sensor self-healing: IMU dropout detection, I2C
-    bus recovery, limp mode.
-  - `revalert_v4/` - ergonomic controls: joystick (volume nudge + click-mute)
-    and rotary encoder (sensitivity clicks + push = rev blip) replace the
-    pot and button.
-  - `revalert_v5/` - one joystick does everything (volume, sensitivity,
-    single-click horn, double-click pedestrian-alert toggle) and the
-    supercharger whine is synthesized inside the main speaker's audio
-    engine - fits the contest's allowed-components list exactly.
-  - `revalert_v6/` - final control layout: volume + sensitivity pots and
-    four buttons (horn, mute, pedestrian-alert toggle, alert-range cycle),
-    LED matrix disabled. This is the one on the device.
+There are two knobs for volume and sensitivity and four buttons for the horn, mute, proximity alert and detection range.
 
 ## Hardware
 
-Arduino UNO R4 WiFi + MPU-6050 IMU + PAM8302 amp + 3W speaker (plus, from
-v2 on: LCD1602, passive buzzer, HC-SR04, RGB LED), powered by a USB battery
-bank, strapped to the vehicle.
+- Arduino UNO R4 WiFi
+- MPU-6050 accelerometer and gyroscope
+- HC-SR04 ultrasonic sensor
+- PAM8302 amplifier and 3W speaker
+- LCD1602 display
+- RGB LED, potentiometers and push buttons
+- USB power bank
 
-## Run the desktop synth
+## Arduino code
 
-```
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+I went through six versions before settling on the final design. I tried a few different control layouts, including a joystick and a rotary encoder, before going back to regular knobs and buttons.
+
+All six versions are in the [arduino](arduino/) folder. The final version is [revalert_v6.ino](arduino/revalert_v6/revalert_v6.ino).
+
+To compile it, open the sketch in Arduino IDE, install the Arduino UNO R4 Boards package, select Arduino UNO R4 WiFi and click Verify.
+
+## Try the sound yourself
+
+You can try the desktop sound model without any Arduino hardware. You'll need Python with Tkinter and a working audio output.
+
+On macOS, open a terminal in the project folder and run:
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install numpy scipy soundfile sounddevice
 .venv/bin/python src/synth.py
 ```
+
+Move the RPM slider around to hear how the sound changes.
+
+The desktop synth in this repository is the earlier version I used to develop RevAlert. I continued working on the sound model separately afterward.
